@@ -1,10 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
-import '../services/storage_service.dart';
 
 class QRScannerScreen extends StatefulWidget {
-  const QRScannerScreen({Key? key}) : super(key: key);
+  const QRScannerScreen({super.key});
 
   @override
   State<QRScannerScreen> createState() => _QRScannerScreenState();
@@ -13,24 +12,18 @@ class QRScannerScreen extends StatefulWidget {
 class _QRScannerScreenState extends State<QRScannerScreen> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   QRViewController? controller;
-  String? lastScan;
-  final storage = StorageService();
-
-  @override
-  void initState() {
-    super.initState();
-    _loadLastScan();
-  }
-
-  Future<void> _loadLastScan() async {
-    final data = await storage.getLastScan();
-    setState(() => lastScan = data);
-  }
+  String? result;
 
   @override
   Widget build(BuildContext context) {
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      return const Scaffold(
+        body: Center(child: Text('Camera not available on simulator')),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('QR Scanner')),
+      appBar: AppBar(title: const Text('Scan QR')),
       body: Column(
         children: [
           Expanded(
@@ -43,11 +36,12 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
           Expanded(
             flex: 1,
             child: Center(
-              child: lastScan == null
-                  ? const Text('No QR scanned yet')
-                  : Text('Last Scan: $lastScan'),
+              child: Text(
+                result != null ? 'Result: $result' : 'Scan a QR code',
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
+          )
         ],
       ),
     );
@@ -55,14 +49,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   void _onQRViewCreated(QRViewController controller) {
     this.controller = controller;
-    controller.scannedDataStream.listen((scanData) async {
-      await controller.pauseCamera();
-      await storage.saveLastScan(scanData.code ?? '');
-      setState(() => lastScan = scanData.code);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Scan saved locally')),
-      );
-      await controller.resumeCamera();
+    controller.scannedDataStream.listen((scanData) {
+      setState(() => result = scanData.code);
     });
   }
 
