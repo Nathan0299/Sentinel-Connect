@@ -1,8 +1,18 @@
-import 'package:flutter/material.dart';
-import 'screens/qr_generator_screen.dart';
-import 'screens/qr_scanner_screen.dart';
 
-void main() {
+
+import 'package:flutter/material.dart';
+import 'services/hive_service.dart';
+import 'screens/home_screen.dart';
+import 'screens/qr_generator_screen.dart';
+import 'screens/contact_list_screen.dart';
+import 'screens/encryption_test_screen.dart';
+import 'screens/bluetooth_discovery_screen.dart';
+import 'screens/add_contact_screen.dart';
+//import 'screens/bluetooth_transfer_screen.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await HiveService.initHive(); // ✅ ensure Hive box is opened
   runApp(const SentinelConnect());
 }
 
@@ -12,52 +22,28 @@ class SentinelConnect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Sentinel Connect',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        primarySwatch: Colors.blue,
         useMaterial3: true,
+        scaffoldBackgroundColor: Colors.white,
       ),
-      home: const HomeScreen(),
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sentinel Connect')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ElevatedButton.icon(
-              icon: const Icon(Icons.qr_code),
-              label: const Text('My QR Code'),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const QRGeneratorScreen()),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('Scan QR'),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const QRScannerScreen()),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const HomeScreen(),
+        '/qr-generator': (context) => const QRGeneratorScreen(),
+        '/saved-contacts': (context) => const ContactListScreen(),
+        '/encrypt': (context) => const EncryptionTestScreen(),
+        '/bluetooth': (context) => const BluetoothDiscoveryScreen(),
+        '/add-contact': (context) => const AddContactScreen(),
+        //'bluetooth-transfer': (context) {
+         // final args = ModalRoute.of(context)!.settings.arguments;
+         // return BluetoothTransferScreen(deviceArg: args);
+        //},
+        //'/bluetooth-transfer': (context) => const BluetoothTransferScreen(),
+        //'qr-scanner': (context) => const QRScannerScreen(),
+      },
     );
   }
 }

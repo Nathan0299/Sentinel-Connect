@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+<key>NSCameraUsageDescription</key>
+<string>Camera access is required to scan QR codes.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -45,5 +47,19 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+<string>Sentinel Connect needs access to your camera to scan QR codes.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app requires camera access to scan QR codes for contact exchange.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+<string>Used to discover and connect to nearby devices for contact exchange.</string>
+
+<key>NSBluetoothPeripheralUsageDescription</key>
+<string>Needed to allow peer-to-peer contact exchange over Bluetooth.</string>
+
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Location permission is required to discover nearby Bluetooth devices.</string>
+
+
 </dict>
 </plist>

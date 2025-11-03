@@ -1,6 +1,7 @@
-import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:frontend/services/hive_service.dart';
 
 class QRScannerScreen extends StatefulWidget {
   const QRScannerScreen({super.key});
@@ -10,53 +11,79 @@ class QRScannerScreen extends StatefulWidget {
 }
 
 class _QRScannerScreenState extends State<QRScannerScreen> {
-  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
-  String? result;
+  bool _scanned = false;
+
+  Future<void> _handleScan(String? data) async {
+    if (_scanned || data == null || data.isEmpty) return;
+    _scanned = true;
+
+    try {
+      final decoded = jsonDecode(data);
+      if (decoded is Map<String, dynamic> &&
+          decoded.containsKey('name') &&
+          decoded.containsKey('email') &&
+          decoded.containsKey('phone')) {
+        await HiveService.addContact(decoded);
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('✅ Contact saved: ${decoded['name']}'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pop(context);
+        }
+      } else {
+        throw const FormatException('Invalid QR structure');
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('⚠️ Invalid QR data. Please scan a valid contact QR.'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!Platform.isAndroid && !Platform.isIOS) {
-      return const Scaffold(
-        body: Center(child: Text('Camera not available on simulator')),
-      );
-    }
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan QR')),
-      body: Column(
+      appBar: AppBar(
+        title: const Text('Scan Contact QR'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 1,
+      ),
+      body: Stack(
+        alignment: Alignment.center,
         children: [
-          Expanded(
-            flex: 4,
-            child: QRView(
-              key: qrKey,
-              onQRViewCreated: _onQRViewCreated,
-            ),
+          MobileScanner(
+            onDetect: (capture) {
+              final barcode = capture.barcodes.first.rawValue;
+              _handleScan(barcode);
+            },
           ),
-          Expanded(
-            flex: 1,
-            child: Center(
-              child: Text(
-                result != null ? 'Result: $result' : 'Scan a QR code',
-                textAlign: TextAlign.center,
+          Positioned(
+            bottom: 40,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'Align QR code within the frame',
+                style: TextStyle(color: Colors.white, fontSize: 16),
               ),
             ),
-          )
+          ),
         ],
       ),
     );
-  }
-
-  void _onQRViewCreated(QRViewController controller) {
-    this.controller = controller;
-    controller.scannedDataStream.listen((scanData) {
-      setState(() => result = scanData.code);
-    });
-  }
-
-  @override
-  void dispose() {
-    controller?.dispose();
-    super.dispose();
   }
 }
