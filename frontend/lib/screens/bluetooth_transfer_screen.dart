@@ -1,173 +1,134 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class BluetoothTransferScreen extends StatefulWidget {
   const BluetoothTransferScreen({super.key});
 
   @override
-  State<BluetoothTransferScreen> createState() => _BluetoothTransferScreenState();
+  State<BluetoothTransferScreen> createState() =>
+      _BluetoothTransferScreenState();
 }
 
 class _BluetoothTransferScreenState extends State<BluetoothTransferScreen> {
-  final FlutterBluePlus flutterBlue = FlutterBluePlus.instance;
-  List<BluetoothDevice> devices = [];
-  bool scanning = false;
-  bool mockMode = true;
-  BluetoothDevice? connectedDevice;
-  bool sending = false;
+  final FlutterBluePlus flutterBlue = FlutterBluePlus();
+  List<ScanResult> scanResults = [];
+  bool isScanning = false;
 
   @override
-  void dispose() {
-    flutterBlue.stopScan();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _requestPermissions();
+  }
+
+  Future<void> _requestPermissions() async {
+    await Permission.bluetoothScan.request();
+    await Permission.bluetoothConnect.request();
+    await Permission.locationWhenInUse.request();
   }
 
   Future<void> _startScan() async {
-    setState(() => scanning = true);
-    devices.clear();
+    if (isScanning) return;
 
-    if (mockMode) {
-      await Future.delayed(const Duration(seconds: 2));
-      setState(() {
-        devices = [
-          BluetoothDevice(remoteId: const DeviceIdentifier("00:11:22:33:44:55"), name: "Mock Device A"),
-          BluetoothDevice(remoteId: const DeviceIdentifier("AA:BB:CC:DD:EE:FF"), name: "Mock Device B"),
-        ];
-        scanning = false;
-      });
-      return;
-    }
+    setState(() => isScanning = true);
 
-    flutterBlue.startScan(timeout: const Duration(seconds: 5));
-    flutterBlue.scanResults.listen((results) {
-      for (var r in results) {
-        if (!devices.contains(r.device)) {
-          setState(() => devices.add(r.device));
-        }
+    await FlutterBluePlus.startScan(timeout: const Duration(seconds: 5));
+    FlutterBluePlus.scanResults.listen((results) {
+      if (mounted) {
+        setState(() {
+          scanResults = results;
+        });
       }
-    }).onDone(() {
-      setState(() => scanning = false);
+    }).onError((error) {
+      debugPrint("Scan error: $error");
     });
-  }
 
-  Future<void> _connectAndSend(BluetoothDevice device) async {
-    if (sending) return;
+    await Future.delayed(const Duration(seconds: 5));
+    await FlutterBluePlus.stopScan();
 
-    try {
-      setState(() => sending = true);
-      await device.connect();
-      setState(() => connectedDevice = device);
-
-      // Pick a file
-      FilePickerResult? result = await FilePicker.platform.pickFiles();
-      if (result == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("No file selected.")),
-        );
-        return;
-      }
-
-      File file = File(result.files.single.path!);
-
-      if (mockMode) {
-        await Future.delayed(const Duration(seconds: 2));
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Mock file sent: ${file.path.split('/').last}")),
-        );
-        return;
-      }
-
-      // 🧠 Real Bluetooth transfer (simplified, using characteristics)
-      // You can expand this using RFCOMM or Bluetooth SPP for Android
-      final bytes = await file.readAsBytes();
-      // TODO: integrate your Bluetooth service send logic here
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("File '${file.path.split('/').last}' sent to ${device.name}")),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e")),
-      );
-    } finally {
-      await connectedDevice?.disconnect();
-      setState(() {
-        connectedDevice = null;
-        sending = false;
-      });
+    if (mounted) {
+      setState(() => isScanning = false);
     }
   }
 
-  Future<void> _createSampleFile() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/sample.txt');
-    await file.writeAsString("Hello from Sentinel Connect!");
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Sample file created!")),
-    );
+  Future<void> _connectAndTransfer(BluetoothDevice device) async {
+    try {
+      await device.connect(timeout: const Duration(seconds: 10));
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Connected to ${device.platformName}')),
+      );
+
+      // Example transfer: simulate sending bytes
+      final Uint8List dummyBytes =
+          Uint8List.fromList('SentinelConnectTestData'.codeUnits);
+      debugPrint('Sending ${dummyBytes.length} bytes...');
+      await Future.delayed(const Duration(seconds: 1));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Transfer complete!')),
+        );
+      }
+
+      await device.disconnect();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    FlutterBluePlus.stopScan();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Bluetooth File Transfer"),
-        actions: [
-          Row(
-            children: [
-              const Text("Mock"),
-              Switch(
-                value: mockMode,
-                onChanged: (v) => setState(() => mockMode = v),
-              ),
-            ],
-          ),
-        ],
+        title: const Text('Bluetooth Transfer'),
+        centerTitle: true,
       ),
-      body: Column(
-        children: [
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.bluetooth_searching),
-            label: Text(scanning ? "Scanning..." : "Scan Devices"),
-            onPressed: scanning ? null : _startScan,
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.insert_drive_file),
-            label: const Text("Create Sample File"),
-            onPressed: _createSampleFile,
-          ),
-          const SizedBox(height: 20),
-          Expanded(
-            child: devices.isEmpty
-                ? const Center(child: Text("No devices found"))
-                : ListView.builder(
-                    itemCount: devices.length,
-                    itemBuilder: (_, index) {
-                      final d = devices[index];
-                      return Card(
-                        child: ListTile(
-                          title: Text(d.name.isNotEmpty ? d.name : "Unknown Device"),
-                          subtitle: Text(d.remoteId.str),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.send, color: Colors.blueAccent),
-                            onPressed: () => _connectAndSend(d),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          if (sending)
-            const Padding(
-              padding: EdgeInsets.all(12.0),
-              child: LinearProgressIndicator(),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            ElevatedButton.icon(
+              onPressed: _startScan,
+              icon: const Icon(Icons.bluetooth_searching),
+              label: Text(isScanning ? 'Scanning...' : 'Start Scan'),
             ),
-        ],
+            const SizedBox(height: 16),
+            Expanded(
+              child: ListView.builder(
+                itemCount: scanResults.length,
+                itemBuilder: (context, index) {
+                  final result = scanResults[index];
+                  final device = result.device;
+
+                  return ListTile(
+                    leading: const Icon(Icons.bluetooth),
+                    title: Text(device.platformName.isNotEmpty
+                        ? device.platformName
+                        : "Unknown Device"),
+                    subtitle: Text(device.remoteId.str),
+                    trailing: ElevatedButton(
+                      onPressed: () => _connectAndTransfer(device),
+                      child: const Text('Send'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

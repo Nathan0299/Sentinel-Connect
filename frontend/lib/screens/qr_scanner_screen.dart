@@ -12,6 +12,7 @@ class QRScannerScreen extends StatefulWidget {
 
 class _QRScannerScreenState extends State<QRScannerScreen> {
   bool _scanned = false;
+  final MobileScannerController _scannerController = MobileScannerController();
 
   Future<void> _handleScan(String? data) async {
     if (_scanned || data == null || data.isEmpty) return;
@@ -25,28 +26,37 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
           decoded.containsKey('phone')) {
         await HiveService.addContact(decoded);
 
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('✅ Contact saved: ${decoded['name']}'),
-              backgroundColor: Colors.green,
-            ),
-          );
-          Navigator.pop(context);
-        }
+        if (!mounted) return; // ✅ safety check
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ Contact saved: ${decoded['name']}'),
+            backgroundColor: Colors.green,
+          ),
+        );
+
+        await Future.delayed(const Duration(milliseconds: 800));
+        if (!mounted) return;
+        Navigator.pop(context);
       } else {
         throw const FormatException('Invalid QR structure');
       }
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('⚠️ Invalid QR data. Please scan a valid contact QR.'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('⚠️ Invalid QR data. Please scan a valid contact QR.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      _scanned = false; // allow retry
     }
+  }
+
+  @override
+  void dispose() {
+    _scannerController.dispose();
+    super.dispose();
   }
 
   @override
@@ -62,6 +72,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         alignment: Alignment.center,
         children: [
           MobileScanner(
+            controller: _scannerController,
             onDetect: (capture) {
               final barcode = capture.barcodes.first.rawValue;
               _handleScan(barcode);
@@ -87,3 +98,4 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
 }
+

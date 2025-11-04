@@ -1,3 +1,4 @@
+//frontend/lib/screens/add_contact_screen.dart
 import 'package:flutter/material.dart';
 import 'package:frontend/services/hive_service.dart';
 
@@ -23,6 +24,9 @@ class _AddContactScreenState extends State<AddContactScreen> {
       };
 
       await HiveService.addContact(contact);
+
+      // ✅ Prevent using context if widget is unmounted
+      if (!mounted) return;
       Navigator.pop(context); // Go back to list after saving
     }
   }

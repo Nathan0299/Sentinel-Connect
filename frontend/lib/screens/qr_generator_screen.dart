@@ -1,3 +1,4 @@
+//frontend/lib/screens/qr_generator_screen.dart
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:convert';

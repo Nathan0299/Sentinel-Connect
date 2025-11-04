@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/services/hive_service.dart';
 
 class ViewContactScreen extends StatelessWidget {
-  const ViewContactScreen({Key? key, required Map<String, dynamic> contact, required int index}) : super(key: key);
+  const ViewContactScreen({super.key, required Map<String, dynamic> contact, required int index});
 
   @override
   Widget build(BuildContext context) {

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/services/hive_service.dart';
 
 class SavedContactsScreen extends StatefulWidget {
-  const SavedContactsScreen({Key? key}) : super(key: key);
+  const SavedContactsScreen({super.key});
 
   @override
   State<SavedContactsScreen> createState() => _SavedContactsScreenState();

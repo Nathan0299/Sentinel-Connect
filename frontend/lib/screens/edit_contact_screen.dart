@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/services/hive_service.dart';
 
 class EditContactScreen extends StatefulWidget {
-  const EditContactScreen({Key? key}) : super(key: key);
+  const EditContactScreen({super.key});
 
   @override
   State<EditContactScreen> createState() => _EditContactScreenState();
