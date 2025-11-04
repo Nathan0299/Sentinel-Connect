@@ -1,9 +1,5 @@
-Perfect — here’s a **GitHub-ready README.md** for your **Sentinel Connect** app — complete with structure, visuals, and badge placeholders.
-It’s clean, professional, and will make your repo look elite.
 
----
 
-```markdown
 # 🛰️ Sentinel Connect  
 > Offline-first Bluetooth + QR contact transfer app built with Flutter
 
@@ -43,8 +39,8 @@ The app demonstrates how to combine:
 
 ## 🧱 Folder Structure
 
-```
 
+```
 lib/
 │
 ├── main.dart
