@@ -90,7 +90,7 @@ flowchart TD
 ### 1️⃣ Clone Repository
 
 ```bash
-git clone https://github.com/<your-username>/sentinel_connect.git
+git clone https://github.com/nathan0299/sentinel_connect.git
 cd sentinel_connect
 ```
 
