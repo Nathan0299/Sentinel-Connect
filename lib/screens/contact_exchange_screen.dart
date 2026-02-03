@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';   // 👈 must be first line, before anything else
 
 class ContactExchangeScreen extends StatelessWidget {
   const ContactExchangeScreen({super.key});
@@ -7,40 +7,37 @@ class ContactExchangeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Contact Exchange"),
+        title: const Text('Contact Exchange'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Section 1: My QR
             const Text(
-              "My QR Code",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              'Your QR Code',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             Container(
-              width: 200,
               height: 200,
               color: Colors.grey[300], // Placeholder for QR
-              child: const Center(child: Text("QR Code Placeholder")),
+              child: const Center(child: Text('QR Code Here')),
             ),
-
-            const SizedBox(height: 32),
-
-            // Section 2: Scan
+            const SizedBox(height: 40),
             const Text(
-              "Scan a QR Code",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              'Scan a Contact',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: () {
-                // TODO: integrate camera scanner
+                // TODO: Implement scanning logic
               },
               icon: const Icon(Icons.qr_code_scanner),
-              label: const Text("Scan Contact QR"),
+              label: const Text('Scan QR Code'),
             ),
           ],
         ),

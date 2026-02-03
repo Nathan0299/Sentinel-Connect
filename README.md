@@ -1,16 +1,22 @@
-# sentinel_connect
+# Sentinel Connect (root app)
 
-A new Flutter project.
+This repo now uses the root Flutter app (`lib/`, `test/`, `pubspec.yaml`) as the canonical codebase.
+
+## Status
+- Primary app: root project (run from repo root).
+- Legacy UI prototype: moved to `frontend-legacy/` for reference only; not built by default.
 
 ## Getting Started
+```
+flutter pub get
+flutter run
+```
 
-This project is a starting point for a Flutter application.
+## Tests
+```
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Notes
+- Bluetooth support depends on `flutter_blue_plus`; ensure platform permissions are granted.
+- QR features use `qr_flutter` and `qr_code_scanner`.

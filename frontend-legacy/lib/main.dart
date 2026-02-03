@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/config/app_routes.dart';
 import 'package:frontend/config/constants.dart';
 import 'package:frontend/services/hive_service.dart';
+import 'package:frontend/constants/theme.dart'; 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,11 +19,12 @@ class SentinelConnect extends StatelessWidget {
     return MaterialApp(
       title: 'Sentinel Connect',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: AppColors.primary,
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.white,
-      ),
+      // ✅ Unified theming system
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system, // auto-switch based on device mode
+
+      // ✅ Routing
       initialRoute: Routes.home,
       routes: appRoutes(),
     );

@@ -1,7 +1,8 @@
-//frontend/lib/screens/qr_generator_screen.dart
+// frontend/lib/screens/qr_generator_screen.dart
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:convert';
+import 'package:frontend/services/hive_service.dart';
 
 class QRGeneratorScreen extends StatefulWidget {
   const QRGeneratorScreen({super.key});
@@ -40,6 +41,40 @@ class _QRGeneratorScreenState extends State<QRGeneratorScreen> {
     });
   }
 
+  Future<void> _saveContact() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
+
+    if (name.isEmpty || email.isEmpty || phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill all fields before saving')),
+      );
+      return;
+    }
+
+    final contact = {
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'createdAt': DateTime.now().toIso8601String(),
+    };
+
+    try {
+      await HiveService.addContact(contact);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Contact saved')),
+      );
+      Navigator.pop(context, true); // signal saved
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to save contact: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,16 +103,34 @@ class _QRGeneratorScreenState extends State<QRGeneratorScreen> {
               decoration: const InputDecoration(labelText: 'Phone'),
             ),
             const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: _generateQR,
-              icon: const Icon(Icons.qr_code_2),
-              label: const Text('Generate QR Code'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _generateQR,
+                    icon: const Icon(Icons.qr_code_2),
+                    label: const Text('Generate QR Code'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blueAccent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton.icon(
+                  onPressed: _saveContact,
+                  icon: const Icon(Icons.save),
+                  label: const Text('Save'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 30),
             if (_qrData != null)

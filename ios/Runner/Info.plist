@@ -2,6 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Needed to discover and connect to nearby devices for contact exchange.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Needed to discover Bluetooth devices.</string>
+
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -46,4 +51,7 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>
+<key>NSCameraUsageDescription</key>
+<string>Sentinel-Connect needs camera access to scan QR codes for contacts.</string>
+
 </plist>
